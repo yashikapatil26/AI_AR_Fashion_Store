@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>AI Powered Fashion Storefront AR</title>
+    <script src="js/deepar.js"></script>
+    <style>
+        body { margin: 0; background-color: #111; color: white; font-family: sans-serif; text-align: center; }
+        #deepar-canvas {
+            width: 100vw;
+            height: 70vh;
+            max-width: 800px;
+            max-height: 600px;
+            margin: 20px auto;
+            border-radius: 10px;
+            background: #000;
+            display: block;
+        }
+        .btn-container { margin-top: 15px; }
+        button {
+            padding: 12px 24px;
+            margin: 5px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+
+    <h2>Simulating the GlamAR experience for 3D Watch Try-On</h2>
+    <canvas id="deepar-canvas"></canvas>
+
+    <div class="btn-container">
+        <button onclick="changeProduct('effects/sport_watch.deepar')">Watch 1: Sport</button>
+    </div>
+
+    <!-- RESTORED SCRIPT SECTION -->
+    <script>
+        let deepARInstance = null;
+
+        async function initAR() {
+            try {
+                deepARInstance = await deepar.initialize({
+                    licenseKey: '13490e6019fc0d463a24af113276400ae4bb2c11b07fe1268741e9f2c8753515eca1f7641fff1c33', 
+                    canvas: document.getElementById('deepar-canvas'),
+                    
+                    rootPath: 'js/',
+                    wasmPath: 'js/wasm/deepar.wasm',
+                    
+                    hint: "wristInit",
+                    
+                    additionalOptions: {
+                        enableWristTracking: true,
+                        wristTrackingConfig: {
+                          trackerPath: './models/wrist-track-181-q.bin' 
+                       }
+                    },
+                    
+                    // Starts empty to ensure camera turns on perfectly
+                    effect: 'effects/sport_watch.deepar'
+                });
+                
+                console.log("🚀 Camera connected successfully!");
+                
+                // Automatically loads your local watch file right after setup
+                await deepARInstance.switchEffect('effects/sport_watch.deepar');
+                console.log("🎉 Local watch effect loaded!");
+
+            } catch (error) {
+                console.error("❌ DeepAR Initialization Failure:", error);
+            }
+        }
+
+        async function changeProduct(effectPath) {
+        if (!deepARInstance) return;
+        try {
+            console.log("Attempting to load:", effectPath); // Debugging line
+            await deepARInstance.switchEffect(effectPath);
+        } catch (err) {
+            console.error("Error switching asset:", err);
+        }
+    }
+
+        window.onload = initAR;
+    </script>
+</body>
+</html>
